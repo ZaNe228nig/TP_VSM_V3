@@ -4,7 +4,10 @@ using System.Text;
 
 namespace TeamProject
 {
-    internal class TimeFrame
+    enum TimeFrame
     {
+        Year,
+        TwoYears,
+        Long
     }
 }
