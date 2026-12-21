@@ -1,53 +1,52 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace TeamProject
 {
     internal class Person
     {
-        private string Name;
-        private string Surname;
-        private DateTime DateOfBirth;
-        public Person(string Name, string Surname, DateTime DateOfBirth)
+        private string name;
+        private string surname;
+        private DateTime birthDate;
+
+        public Person(string name, string surname, DateTime birthDate)
         {
-            this.Name = Name;
-            this.Surname = Surname;
-            this.DateOfBirth = DateOfBirth;
+            this.name = name;
+            this.surname = surname;
+            this.birthDate = birthDate;
         }
         public Person()
         {
-            Name = "Сергей";
-            Surname = "Усеня";
-            DateOfBirth = new DateTime(2008, 11, 7);
+            name = "Сергей";
+            surname = "Усеня";
+            birthDate = new DateTime(2008, 11, 7);
         }
-        public string name
+        public string Name
         {
-            get { return Name; }
-            set { Name = value; }
+            get { return name; }
+            set { name = value; }
         }
-        public string surname
+        public string Surname
         {
-            get { return Surname; }
-            set { Surname = value; }
+            get { return surname; }
+            set { surname = value; }
         }
-        public DateTime dateofbirth
+        public DateTime BirthDate
         {
-            get {  return DateOfBirth; }
-            set { DateOfBirth = value; }
+            get { return birthDate; }
+            set { birthDate = value; }
         }
         public int BirthYear
         {
-            get { return dateofbirth.Year; }
-            set { dateofbirth = dateofbirth.AddYears(value = dateofbirth.Year); }
+            get { return birthDate.Year; }
+            set { birthDate = birthDate.AddYears(value - birthDate.Year); }
         }
         public override string ToString()
         {
-            return $"Имя: {Name}, Фамилия: {Surname}, Дата рождения: {DateOfBirth.ToShortDateString()}"; 
+            return $"Имя: {name}, Фамилия: {surname}, Дата рождения: {birthDate.ToShortDateString()}";
         }
         public virtual string ToShortString()
         {
-            return $"{Name}, {Surname}";
+            return $"{name} {surname}";
         }
     }
 }
