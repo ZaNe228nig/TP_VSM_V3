@@ -86,7 +86,6 @@ namespace TeamProject
             {
                 return duration == value;
             }
-        }
 
         public void AddPapers(params Paper[] newPapers)
         {
@@ -94,15 +93,6 @@ namespace TeamProject
             {
                 return;
             }
-
-            int oldLength = papers.Length;
-            Paper[] updatedPapers = new Paper[oldLength + newPapers.Length];
-
-            for (int i = 0; i < oldLength; i++)
-            {
-                updatedPapers[i] = papers[i];
-            }
-
             for (int i = 0; i < newPapers.Length; i++)
             {
                 updatedPapers[oldLength + i] = newPapers[i];
