@@ -63,71 +63,57 @@ namespace TeamProject
         {
             get
             {
-                if (papers == null || papers.Length == 0)
+                if (papers.Length == 0)
                 {
                     return null;
                 }
 
-                Paper latest = papers[0];
+                Paper last = papers[0];
                 for (int i = 1; i < papers.Length; i++)
                 {
-                    if (papers[i].Date > latest.Date)
+                    if (papers[i].Date > last.Date)
                     {
-                        latest = papers[i];
+                        last = papers[i];
                     }
                 }
-                return latest;
+                return last;
             }
         }
 
         public bool this[TimeFrame value]
         {
-            get
-            {
-                return duration == value;
-            }
+            get { return duration == value; }
+        }
 
         public void AddPapers(params Paper[] newPapers)
         {
-            if (newPapers == null || newPapers.Length == 0)
+            Paper[] result = new Paper[papers.Length + newPapers.Length];
+            for (int i = 0; i < papers.Length; i++)
             {
-                return;
+                result[i] = papers[i];
             }
             for (int i = 0; i < newPapers.Length; i++)
             {
-                updatedPapers[oldLength + i] = newPapers[i];
+                result[papers.Length + i] = newPapers[i];
             }
-
-            papers = updatedPapers;
+            papers = result;
         }
 
         public override string ToString()
         {
-            StringBuilder sb = new StringBuilder();
-            sb.AppendLine($"Тема: {topic}");
-            sb.AppendLine($"Организация: {organization}");
-            sb.AppendLine($"Регистрационный номер: {regNumber}");
-            sb.AppendLine($"Продолжительность: {duration}");
-            sb.AppendLine("Публикации:");
-
-            if (papers == null || papers.Length == 0)
+            string result = "Тема: " + topic + ", организация: " + organization +
+                            ", рег. номер: " + regNumber + ", продолжительность: " + duration + "\nПубликации:";
+            foreach (Paper p in papers)
             {
-                sb.AppendLine("  Публикаций нет");
+                result += "\n" + p.ToString();
             }
-            else
-            {
-                for (int i = 0; i < papers.Length; i++)
-                {
-                    sb.AppendLine($"  {papers[i].ToString()}");
-                }
-            }
-
-            return sb.ToString();
+            return result;
         }
 
         public virtual string ToShortString()
         {
-            return $"Тема: {topic}, Организация: {organization}, Рег. номер: {regNumber}, Продолжительность: {duration}";
+            return "Тема: " + topic + ", организация: " + organization +
+                   ", рег. номер: " + regNumber + ", продолжительность: " + duration;
         }
     }
 }
