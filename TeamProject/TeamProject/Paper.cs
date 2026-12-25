@@ -22,6 +22,11 @@ namespace TeamProject
             Date = new DateTime(2026, 1, 1);
         }
 
+        public virtual object DeepCopy()
+        {
+            return new Paper(Title, (Person)Author.DeepCopy(), Date);
+        }
+
         public override string ToString()
         {
             return "Название: " + Title + ", автор: " + Author.ToString() +
