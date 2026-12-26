@@ -1,33 +1,32 @@
 ﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 
 namespace TeamProject
 {
-    internal class ResearchTeam
+    internal class ResearchTeam : Team, INameAndCopy, IEnumerable
     {
         private string topic;
-        private string organization;
-        private int regNumber;
         private TimeFrame duration;
-        private Paper[] papers;
+        private ArrayList members;
+        private ArrayList papers;
 
         public ResearchTeam(string topic, string organization, int regNumber, TimeFrame duration)
+            : base(organization, regNumber)
         {
             this.topic = topic;
-            this.organization = organization;
-            this.regNumber = regNumber;
             this.duration = duration;
-            this.papers = new Paper[0];
+            members = new ArrayList();
+            papers = new ArrayList();
         }
 
-        public ResearchTeam()
+        public ResearchTeam() : base()
         {
-            this.topic = "Тема не указана";
-            this.organization = "Организация не указана";
-            this.regNumber = 0;
-            this.duration = default;
-            this.papers = new Paper[0];
+            topic = "Тема не указана";
+            duration = TimeFrame.Year;
+            members = new ArrayList();
+            papers = new ArrayList();
         }
 
         public string Topic
@@ -36,47 +35,53 @@ namespace TeamProject
             set { topic = value; }
         }
 
-        public string Organization
-        {
-            get { return organization; }
-            set { organization = value; }
-        }
-
-        public int RegNumber
-        {
-            get { return regNumber; }
-            set { regNumber = value; }
-        }
-
         public TimeFrame Duration
         {
             get { return duration; }
             set { duration = value; }
         }
 
-        public Paper[] Papers
+        public ArrayList Papers
         {
             get { return papers; }
             set { papers = value; }
         }
+
+        public ArrayList Members
+        {
+            get { return members; }
+            set { members = value; }
+        }
+
         public Paper LastPaper
         {
             get
             {
-                if (papers.Length == 0)
+                if (papers.Count == 0)
                 {
                     return null;
                 }
 
-                Paper last = papers[0];
-                for (int i = 1; i < papers.Length; i++)
+                Paper last = (Paper)papers[0];
+                for (int i = 1; i < papers.Count; i++)
                 {
-                    if (papers[i].Date > last.Date)
+                    Paper current = (Paper)papers[i];
+                    if (current.Date > last.Date)
                     {
-                        last = papers[i];
+                        last = current;
                     }
                 }
                 return last;
+            }
+        }
+
+        public Team TeamInfo
+        {
+            get { return new Team(organization, regNumber); }
+            set
+            {
+                organization = value.Organization;
+                regNumber = value.RegNumber;
             }
         }
 
@@ -87,22 +92,44 @@ namespace TeamProject
 
         public void AddPapers(params Paper[] newPapers)
         {
-            Paper[] result = new Paper[papers.Length + newPapers.Length];
-            for (int i = 0; i < papers.Length; i++)
-            {
-                result[i] = papers[i];
-            }
             for (int i = 0; i < newPapers.Length; i++)
             {
-                result[papers.Length + i] = newPapers[i];
+                papers.Add(newPapers[i]);
             }
-            papers = result;
+        }
+
+        public void AddMembers(params Person[] newMembers)
+        {
+            for (int i = 0; i < newMembers.Length; i++)
+            {
+                members.Add(newMembers[i]);
+            }
+        }
+
+        public override object DeepCopy()
+        {
+            ResearchTeam copy = new ResearchTeam(topic, organization, regNumber, duration);
+            foreach (Person member in members)
+            {
+                copy.members.Add(member.DeepCopy());
+            }
+            foreach (Paper paper in papers)
+            {
+                copy.papers.Add(paper.DeepCopy());
+            }
+            return copy;
         }
 
         public override string ToString()
         {
             string result = "Тема: " + topic + ", организация: " + organization +
                             ", рег. номер: " + regNumber + ", продолжительность: " + duration + "\nПубликации:";
+            result += "\nУчастники:";
+            foreach (Person member in members)
+            {
+                result += "\n" + member.ToString();
+            }
+            result += "\nПубликации:";
             foreach (Paper p in papers)
             {
                 result += "\n" + p.ToString();
@@ -114,6 +141,71 @@ namespace TeamProject
         {
             return "Тема: " + topic + ", организация: " + organization +
                    ", рег. номер: " + regNumber + ", продолжительность: " + duration;
+        }
+
+        public IEnumerator GetEnumerator()
+        {
+            return new ResearchTeamEnumerator(members, papers);
+        }
+
+        public IEnumerable MembersWithoutPapers()
+        {
+            foreach (Person member in members)
+            {
+                bool hasPaper = false;
+                foreach (Paper paper in papers)
+                {
+                    if (paper.Author == member)
+                    {
+                        hasPaper = true;
+                    }
+                }
+                if (!hasPaper)
+                {
+                    yield return member;
+                }
+            }
+        }
+
+        public IEnumerable PapersLastYears(int n)
+        {
+            foreach (Paper paper in papers)
+            {
+                if (paper.Date >= DateTime.Now.AddYears(-n))
+                {
+                    yield return paper;
+                }
+            }
+        }
+
+        public IEnumerable MembersWithManyPapers()
+        {
+            foreach (Person member in members)
+            {
+                int count = 0;
+                foreach (Paper paper in papers)
+                {
+                    if (paper.Author == member)
+                    {
+                        count++;
+                    }
+                }
+                if (count > 1)
+                {
+                    yield return member;
+                }
+            }
+        }
+
+        public IEnumerable PapersLastYear()
+        {
+            foreach (Paper paper in papers)
+            {
+                if (paper.Date >= DateTime.Now.AddYears(-1))
+                {
+                    yield return paper;
+                }
+            }
         }
     }
 }
