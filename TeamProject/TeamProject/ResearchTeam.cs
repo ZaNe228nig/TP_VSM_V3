@@ -123,16 +123,16 @@ namespace TeamProject
         public override string ToString()
         {
             string result = "Тема: " + topic + ", организация: " + organization +
-                            ", рег. номер: " + regNumber + ", продолжительность: " + duration + "\nПубликации:";
+                            ", рег. номер: " + regNumber + ", продолжительность: " + duration;
             result += "\nУчастники:";
             foreach (Person member in members)
             {
                 result += "\n" + member.ToString();
             }
             result += "\nПубликации:";
-            foreach (Paper p in papers)
+            foreach (Paper paper in papers)
             {
-                result += "\n" + p.ToString();
+                result += "\n" + paper.ToString();
             }
             return result;
         }
